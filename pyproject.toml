@@ -1,0 +1,18 @@
+[project]
+name = "turnguard"
+version = "0.2.0"
+description = "Vietnamese conversational fraud warning research prototype"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24", "pandas>=2.0", "scikit-learn>=1.3", "joblib>=1.3",
+  "matplotlib>=3.7", "streamlit>=1.40", "python-docx>=1.1", "uvicorn>=0.52,<1",
+  "sentence-transformers>=6.3,<7"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "playwright>=1.65,<2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+

@@ -1,0 +1,79 @@
+# TurnGuard: commit source, tests, configuration and Markdown documentation.
+# Regenerate runtime artifacts with scripts/prepare_encoder.py and run_pipeline.py.
+
+# Python bytecode, tooling and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+.eggs/
+
+# Virtual environments and local caches
+.venv/
+venv/
+env/
+ENV/
+.cache/
+.ipynb_checkpoints/
+
+# Secrets: keep examples and public Streamlit configuration in Git
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+!.env.template
+.streamlit/secrets.toml
+
+# Downloaded encoder and trained model artifacts
+/models/semantic_encoder/
+*.joblib
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.tflite
+# Keep models/encoder_manifest.json: encoder source/revision metadata.
+
+# Generated synthetic datasets and splits (rebuild from the generator)
+/data/synthetic/
+/data/splits/
+
+# Generated reports, browser captures, video and document review backups
+/reports/
+
+# Build output and packaged prototypes
+/build/
+/dist/
+
+# Local contest documents (retain the editable originals on this machine)
+/HCMUT_NewBie.docx
+/THU_NGO.pdf
+
+# Logs, temporary files and office lock files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+~$*
+.~lock.*#
+
+# Operating system and editor settings
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
