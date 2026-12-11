@@ -4,7 +4,24 @@
 
 Nguyên mẫu AI + Data Analytics cho HUIT Data Science Challenge 2026. Chạy cục bộ, không cần API, Cloud hoặc GPU. Phiên bản này chứng minh ý tưởng bằng dữ liệu synthetic có kiểm soát; không phải hệ thống đã kiểm định trên giao dịch thật.
 
-## Chạy demo
+## Web mới A/C v0.5 — chạy ở cổng 8000
+
+```bash
+.venv/bin/python run_web.py
+```
+
+Mở **http://127.0.0.1:8000**. React + TypeScript, FastAPI và SQLite đã tích hợp **mô hình B 0.4.0-b thật**. Có nhập/dán và xem trước vai, lưu/mở lại, sửa tin, bổ sung tài khoản theo lượt, diễn tiến, snapshot kết quả cũ và xuất/nhập JSON. Nếu chưa có build: `cd web/frontend`, `npm ci`, `npm run build`, rồi trở lại root và chạy lệnh trên. Streamlit bên dưới là bản dự phòng v0.2.
+
+- [Hướng dẫn web C](docs/TurnGuard_C_Web_Huong_dan.md), [API](docs/TurnGuard_C_API.md).
+- [Hướng dẫn dữ liệu/gán nhãn A](docs/TurnGuard_A_Huong_dan_gan_nhan.md).
+- Bộ A mới có **300 hội thoại synthetic** (120/80/100) theo family, nhãn dự thảo và phiếu gán nhãn trống. Chưa có hai reviewer thật hoặc dữ liệu ngoài thực tế.
+- [Kết quả holdout A](reports/person_a/report.html), [báo cáo Word](reports/person_a/TurnGuard_A_Du_lieu_va_danh_gia.docx). Không dùng lỗi holdout này để sửa mô hình rồi vẫn gọi là test giữ riêng.
+- Tái lập A: `python -m turnguard.person_a_data`, `python -m turnguard.person_a_evaluation`, `python -m turnguard.person_a_report`. Generator từ chối ghi đè nếu đã có dữ liệu, `--force` sao lưu bộ cũ trước khi tạo lại.
+- Kiểm thử: `python -m pytest -q`; build frontend có kiểm tra TypeScript. Script Chrome và đo HTTP trong `scripts/web_browser_check.py`, `scripts/web_load_check.py`.
+
+Bản web hiện dành cho **một người dùng local**. Nghiệm thu với người dùng thật và máy vật lý thứ hai còn cần nhóm thực hiện; không tính kiểm thử tự động thay cho hai bước này.
+
+## Streamlit dự phòng — cổng 8501
 
 Môi trường `.venv` và mô hình đã được chuẩn bị trong workspace này:
 
@@ -80,9 +97,44 @@ Các nhãn:
 
 Thông tin người dùng cung cấp được ghi đúng nguồn đó; hệ thống không gọi API ngân hàng để xác thực.
 
+## Phần việc người B — bản phát triển v0.4
+
+Đã hoàn thiện hybrid với 58 đặc trưng thời gian/bằng chứng và GRU với trạng thái yêu cầu đang hiệu lực. Đã chạy 16 cấu hình hybrid, ba seed GRU, ba phương án trung bình xác suất, bốn phép bỏ nhánh và đối chứng v0.2 huấn luyện trên cùng dữ liệu. Encoder E5 giữ nguyên.
+
+Bundle bàn giao hiện là **causal_gru**, phiên bản `0.4.0-b`, vượt **27/27 ca QA phát triển**. Trên phần policy synthetic: Macro-F1 **0.9766**, báo nhầm **3/76**, bỏ sót **1/60**. Các số này thuộc dữ liệu phát triển đã tham gia chọn chính sách; chưa phải test độc lập và không bảo đảm hiệu quả ngoài thực tế.
+
+Mỗi partition giữ nguyên family; dữ liệu B được sinh riêng, không ghi đè dữ liệu A. Thí nghiệm không đọc test giữ riêng. Toàn bộ QA, lỗi, calibration, bootstrap theo family và tốc độ 8/16/32/128 lượt được lưu trong `reports/model_b/`.
+
+B bàn giao `ModelBService` có batch/dedup, cache giới hạn, warmup/status, kiểm tra đầu vào/hash/xác suất và bảo vệ dữ liệu tương lai. Nhãn AI không bị luật ghi đè. Mô hình mặc định `models/turnguard.joblib` và web vẫn dùng v0.2 để đối chiếu; C tích hợp B qua service. Alias bundle giữ tên `models/turnguard_b_v0_3.joblib` để tương thích đường dẫn cũ; phiên bản thật nằm trong bundle/manifest.
+
+- [Hướng dẫn B và hợp đồng tích hợp C](docs/TurnGuard_B_Huong_dan_ban_giao.md).
+- [Báo cáo HTML](reports/model_b/report.html) và [Word](reports/model_b/TurnGuard_B_Ket_qua_va_ban_giao.docx).
+- [Kết quả](reports/model_b/results.csv), [QA](reports/model_b/qualification.json), [độ bền/chẩn đoán](reports/model_b/robustness.json), [tốc độ](reports/model_b/latency.json).
+- [Manifest mô hình](models/turnguard_b_manifest.json), [JUnit](reports/model_b/tests.xml), [protocol](reports/model_b/protocol.json).
+
+Tái lập B từ thư mục project:
+
+```bash
+.venv/bin/python scripts/run_model_b.py
+```
+
+Lệnh sao lưu B cũ rồi chạy huấn luyện → QA và điều kiện policy → chẩn đoán → benchmark tuần tự → toàn bộ test → báo cáo. Nếu thất bại, bundle/manifest bàn giao cũ được khôi phục. Không dùng pipeline sinh lại dữ liệu A để tái lập riêng B.
+
 ## Tham khảo
 
 - [Targeting the Needle, Ignoring the Haystack](https://aclanthology.org/2026.findings-acl.1025/): tách nhận diện bằng chứng và quyết định.
 - [ICFD-31k](https://ijcai.org/proceedings/2026/786): cấu trúc dữ liệu theo diễn tiến; không dùng hoặc dịch corpus của họ trong phiên bản này.
 - [eRisk 2022](https://ceur-ws.org/Vol-3180/paper-66.pdf): đánh giá cảnh báo đầu tiên và độ trễ; project chưa triển khai ERDE/F_latency gốc.
 
+
+
+## Thư viện demo và trình chiếu (web 0.6)
+
+- `http://127.0.0.1:8000/#demo`: 1.801 hội thoại synthetic train/ca chẩn đoán đã biết, phát từng lượt bằng mô hình thật, tải JSON/ZIP.
+- `http://127.0.0.1:8000/#presentation`: 10 slide giới thiệu, ghi chú, toàn màn hình, in PDF.
+- [Hướng dẫn chi tiết](docs/TurnGuard_Demo_Huong_dan.md). Thư viện không lấy từ các tập test; không dùng kết quả demo để tuyên bố hiệu quả ngoài thực tế.
+
+
+## Thích nghi ngôn ngữ 0.4.1-language
+
+Đã bổ sung chuẩn hóa có giới hạn và huấn luyện GRU thích nghi với diễn đạt lại, lỗi gõ, viết tắt. Câu gốc và trích dẫn vẫn được giữ nguyên. [Báo cáo, kết quả và lỗi còn lại](docs/TurnGuard_Ngon_ngu_va_Gioi_han.md). Kết quả audit là synthetic do một trợ lý soạn; không phải bằng chứng hiệu quả tổng quát ngoài thực tế.

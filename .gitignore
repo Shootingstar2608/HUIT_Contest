@@ -45,6 +45,7 @@ ENV/
 *.onnx
 *.tflite
 # Keep models/encoder_manifest.json: encoder source/revision metadata.
+/models/turnguard_b_manifest.json
 
 # Generated synthetic datasets and splits (rebuild from the generator)
 /data/synthetic/
@@ -77,3 +78,13 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+
+# Local web runtime and generated A data
+.runtime/
+web/frontend/node_modules/
+web/frontend/dist/
+data/person_a/
+/models/language_archive/
+/.vercel/
+/*.docx
+/docs/*.docx

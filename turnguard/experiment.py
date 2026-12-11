@@ -51,10 +51,12 @@ def conversation_metrics(metadata: list[dict], predictions: list[str], persisten
                 alert = m["turn"]
                 break
         m = records[0][0]
+        alerts[cid] = alert
+        if m["outcome"] not in ("scam", "benign"):
+            continue
         actual = m["outcome"] == "scam"
         true.append(int(actual))
         predicted.append(int(alert is not None))
-        alerts[cid] = alert
         if actual:
             if alert is None:
                 missed += 1
@@ -66,7 +68,10 @@ def conversation_metrics(metadata: list[dict], predictions: list[str], persisten
                 else:
                     grounded += 1
                     delays.append(alert - evidence_turn)
-    p, r, f, _ = precision_recall_fscore_support(true, predicted, average="binary", zero_division=0)
+    if true:
+        p, r, f, _ = precision_recall_fscore_support(true, predicted, average="binary", zero_division=0)
+    else:
+        p = r = f = 0.
     benign = sum(v == 0 for v in true)
     false_alarms = sum(t == 0 and p == 1 for t, p in zip(true, predicted))
     positives = sum(true)
