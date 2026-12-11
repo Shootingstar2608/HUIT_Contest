@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-workspace: var(--workspace);
+  --color-panel: var(--panel);
+  --color-sidebar: var(--sidebar);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-ink: var(--action-ink);
+}
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  [data-theme] :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+[data-theme] {
+  color-scheme: light;
+  --workspace: #f4f7fa;
+  --panel: #fff;
+  --sidebar: #fbfcfe;
+  --accent: #097468;
+  --accent-soft: #e3f4ef;
+  --accent-line: #b9ded5;
+  --action: #08776b;
+  --action-hover: #06675c;
+  --action-ink: #fff;
+  --hero-glow: #daf2ed;
+  --hero-grid: #18756612;
+  --chart-low: #62738b;
+  --chart-mid: #b97006;
+  --chart-high: #cc3b4c;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --workspace: #0d1523;
+  --panel: #131e2e;
+  --sidebar: #121c2c;
+  --accent: #5ce0cd;
+  --accent-soft: #173433;
+  --accent-line: #29534e;
+  --action: #5ce0cd;
+  --action-hover: #8cebdd;
+  --action-ink: #0c2625;
+  --hero-glow: #153b45;
+  --hero-grid: #70dace15;
+  --chart-low: #9cacc2;
+  --chart-mid: #f0ba68;
+  --chart-high: #f28492;
+  --color-slate-50: #0f1928;
+  --color-slate-100: #1b283a;
+  --color-slate-200: #27364b;
+  --color-slate-300: #3b4e65;
+  --color-slate-400: #879ab2;
+  --color-slate-500: #9aacc2;
+  --color-slate-600: #aebed1;
+  --color-slate-700: #c4d1e1;
+  --color-slate-800: #dce6f2;
+  --color-slate-900: #edf3fa;
+  --color-amber-50: #28231f;
+  --color-amber-100: #382d20;
+  --color-amber-200: #55412a;
+  --color-amber-300: #765b36;
+  --color-amber-500: #eeb562;
+  --color-amber-600: #eeb562;
+  --color-amber-700: #f0c27a;
+  --color-amber-800: #f3c982;
+  --color-amber-900: #f7dcae;
+  --color-red-50: #2c202a;
+  --color-red-100: #432831;
+  --color-red-200: #603945;
+  --color-red-300: #784754;
+  --color-red-500: #f08492;
+  --color-red-600: #f09ca8;
+  --color-red-700: #f7a6b0;
+  --color-red-800: #f9b8c0;
+  --color-emerald-50: #152f2a;
+  --color-emerald-200: #2b5244;
+  --color-emerald-700: #8bdfc0;
+  --color-emerald-100: #1c3d35;
+}
+
+html:has([data-theme="dark"]) {
+  color-scheme: dark;
+  background: #0d1523;
+}
+
+@layer components {
+  .sidebar-label {
+    @apply text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase;
+  }
+
+  .overview-hero {
+    background: radial-gradient(ellipse at 92% 9%, var(--hero-glow), transparent 70%), var(--panel);
+  }
+
+  .signal-grid {
+    background-image:
+      linear-gradient(to right, var(--hero-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hero-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to left, black 35%, transparent);
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-action px-3.5 py-2 text-xs font-semibold text-action-ink transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-panel px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-40;
+  }
+  .btn-icon {
+    @apply grid size-7 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40;
+  }
+  .field {
+    @apply w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-accent focus:bg-panel focus:outline-none;
+  }
+}
