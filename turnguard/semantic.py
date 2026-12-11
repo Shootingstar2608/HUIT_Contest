@@ -7,13 +7,24 @@ Account equality belongs to the structured branch, never embedding similarity.
 from __future__ import annotations
 
 from functools import lru_cache
+import hashlib
+import json
+import os
 import re
+import tempfile
 
 import numpy as np
 from scipy.sparse import csr_matrix
 from sklearn.base import BaseEstimator, TransformerMixin
 
 from .schema import ROOT
+
+
+def cache_signature():
+    """Encoder/preprocessing identity; a changed revision invalidates vectors."""
+    manifest = json.loads((ROOT / "models/encoder_manifest.json").read_text())
+    identity = {"encoder": manifest, "preprocessing": "number-mask-v1", "normalize_embeddings": True}
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
 def semantic_text(text: str) -> str:
@@ -35,7 +46,8 @@ def embedding_store():
     path = ROOT / ".cache/semantic_embeddings.npz"
     if path.exists():
         with np.load(path, allow_pickle=False) as saved:
-            return dict(zip(saved["texts"].tolist(), saved["vectors"]))
+            if "signature" in saved and saved["signature"].item() == cache_signature():
+                return dict(zip(saved["texts"].tolist(), saved["vectors"]))
     return {}
 
 
@@ -52,7 +64,16 @@ def persist_cache():
     store = embedding_store()
     path = ROOT / ".cache/semantic_embeddings.npz"
     path.parent.mkdir(exist_ok=True)
-    np.savez_compressed(path, texts=np.asarray(list(store)), vectors=np.asarray(list(store.values()), dtype=np.float32))
+    # Atomic replacement keeps concurrent readers from opening a half-written
+    # archive. An old unversioned cache is rebuilt rather than silently reused.
+    with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".npz", delete=False) as temp:
+        temp_path = temp.name
+    try:
+        np.savez_compressed(temp_path, signature=np.asarray(cache_signature()), texts=np.asarray(list(store)), vectors=np.asarray(list(store.values()), dtype=np.float32))
+        os.replace(temp_path, path)
+    finally:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
 
 
 class SemanticVectorizer(BaseEstimator, TransformerMixin):

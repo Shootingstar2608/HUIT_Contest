@@ -1,7 +1,22 @@
 """Exercise the actual Streamlit app, including replay and editable chat."""
+import copy
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from turnguard.schema import ROOT
+
+
+@pytest.fixture(autouse=True)
+def use_training_conversations_only(monkeypatch):
+    # UI regression tests must not load the combined synthetic corpus, which
+    # also contains evaluation partitions. Model development uses train only.
+    from turnguard import schema
+    original=schema.read_jsonl
+    train=copy.deepcopy(original(ROOT / "data/splits/train.jsonl"))
+    # The replay selector currently requires this flag. Adapt only in-memory
+    # fixture copies; no real test data is read or any source label changed.
+    for row in train:row["split"]="test"
+    monkeypatch.setattr(schema,"read_jsonl",lambda path: train if path.name == "conversations.jsonl" else original(path))
 
 
 def button(app, label):

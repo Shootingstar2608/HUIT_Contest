@@ -10,3 +10,7 @@ pytest>=8
 sentence-transformers>=6.3,<7
 playwright>=1.65,<2
 
+
+# Local full-stack web
+fastapi>=0.135,<1
+httpx>=0.28,<1
